@@ -1,6 +1,12 @@
 # roc-pg
 
+[![roc-pg](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fniclas-ahden.github.io%2Froc-pg%2Fbadges.json&query=%24.release&label=roc-pg&color=7c38f5)](https://github.com/niclas-ahden/roc-pg/releases/latest) [![Roc](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fniclas-ahden.github.io%2Froc-pg%2Fbadges.json&query=%24.roc&label=Roc&color=7c38f5)](https://www.roc-lang.org/install)
+
 A PostgreSQL client for Roc that checks every SQL query when the app compiles. When I say check, I mean _really_ checks: it has a complete parser from Postgres 18, so it can detect all sorts of issues. It also ingests a schema dump from your app so that it knows your complete database layout.
+
+## Video walkthrough
+
+[![A video walkthrough of roc-pg, watch it on YouTube](.github/readme/walkthrough.jpg)](https://www.youtube.com/watch?v=B3AdM5wmu60)
 
 ## What's it look like?
 
