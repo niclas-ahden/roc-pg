@@ -22,7 +22,7 @@ jobs:
   # on localhost:5432, and tests.roc checks them instead.
   test:
     name: Required
-    uses: niclas-ahden/roc-workflows/.github/workflows/test.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/test.yml@v4
     with:
       examples: ''
       # WORKAROUND: the expect blocks build at dev, since an optimized build
@@ -34,7 +34,7 @@ jobs:
 
   roc-versions:
     name: 'Optional: look up Roc versions'
-    uses: niclas-ahden/roc-workflows/.github/workflows/resolve-versions.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/resolve-versions.yml@v4
 
   # The newest downloaded nightly on every operating system, because that is
   # the compiler a user of the package has. suite-setup.sh puts initdb and
@@ -42,7 +42,7 @@ jobs:
   latest-roc:
     name: 'Optional: latest Roc'
     needs: roc-versions
-    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v4
     with:
       os: '["ubuntu-24.04", "macos-15"]'
       roc: ${{ needs.roc-versions.outputs.nightly }}

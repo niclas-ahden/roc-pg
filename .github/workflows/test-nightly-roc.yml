@@ -1,7 +1,8 @@
-name: Test latest release on latest nightly Roc
+name: Test latest release on latest Roc
 
-# Every morning, the latest published bundle on the newest Roc nightly. Green
-# moves the recommendation in that release's notes forward.
+# Every morning, the latest published bundle on the newest Roc release and the
+# newest Roc nightly. Green moves the compatibility line in that release's
+# notes forward, and the README's Roc badge with it.
 
 on:
   schedule:
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   roc-versions:
     name: 'Required: look up the release and the latest Roc'
-    uses: niclas-ahden/roc-workflows/.github/workflows/resolve-versions.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/resolve-versions.yml@v4
     with:
       release: true
 
@@ -29,11 +30,11 @@ jobs:
   test:
     name: 'Required: latest Roc'
     needs: roc-versions
-    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v4
     with:
       os: '["ubuntu-24.04", "macos-15"]'
       roc: ${{ needs.roc-versions.outputs.nightly }}
-      label: roc-pg-insane-in-the-membrane ${{ needs.roc-versions.outputs.release }} on ${{ needs.roc-versions.outputs.nightly }}
+      label: roc-pg ${{ needs.roc-versions.outputs.release }} on ${{ needs.roc-versions.outputs.nightly }}
       examples: ''
       setup: .github/scripts/suite-setup.sh
       ref: ${{ needs.roc-versions.outputs.release }}
@@ -42,26 +43,47 @@ jobs:
   other-backends:
     name: 'Optional: latest Roc, other backends'
     needs: roc-versions
-    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v4
     with:
       os: '["ubuntu-24.04", "macos-15"]'
       roc: ${{ needs.roc-versions.outputs.nightly }}
-      label: roc-pg-insane-in-the-membrane ${{ needs.roc-versions.outputs.release }} on ${{ needs.roc-versions.outputs.nightly }}
+      label: roc-pg ${{ needs.roc-versions.outputs.release }} on ${{ needs.roc-versions.outputs.nightly }}
       examples: ''
       setup: .github/scripts/suite-setup.sh
       opts: '["dev", "size", "interpreter"]'
       ref: ${{ needs.roc-versions.outputs.release }}
       bundle-url: ${{ needs.roc-versions.outputs.bundle }}
 
+  roc-release:
+    name: 'Required: Roc release'
+    needs: roc-versions
+    if: needs.roc-versions.outputs.roc_release != ''
+    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v4
+    with:
+      os: '["ubuntu-24.04", "macos-15"]'
+      roc: ${{ needs.roc-versions.outputs.roc_release }}
+      label: roc-pg ${{ needs.roc-versions.outputs.release }} on Roc ${{ needs.roc-versions.outputs.roc_release }}
+      examples: ''
+      setup: .github/scripts/suite-setup.sh
+      ref: ${{ needs.roc-versions.outputs.release }}
+      bundle-url: ${{ needs.roc-versions.outputs.bundle }}
+
+  # Names whichever of the two went green, and keeps yesterday's claim for one
+  # that went red. Redeploys the docs when the line changes, for the README's
+  # Roc badge.
   recommend:
     name: Recommend this Roc in the release notes
-    needs: [roc-versions, test]
+    needs: [roc-versions, test, roc-release]
+    if: ${{ !cancelled() && (needs.test.result == 'success' || needs.roc-release.result == 'success') }}
     permissions:
       contents: write
-    uses: niclas-ahden/roc-workflows/.github/workflows/name-nightly.yml@v3
+      actions: write
+    uses: niclas-ahden/roc-workflows/.github/workflows/name-roc.yml@v4
     with:
       release: ${{ needs.roc-versions.outputs.release }}
-      nightly: ${{ needs.roc-versions.outputs.nightly }}
+      roc-release: ${{ needs.roc-release.result == 'success' && needs.roc-versions.outputs.roc_release || '' }}
+      nightly: ${{ needs.test.result == 'success' && needs.roc-versions.outputs.nightly || '' }}
+      docs-workflow: deploy-docs.yml
 
   name-commit-range:
     name: Name the Roc commit range that broke it
@@ -70,5 +92,5 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - run: |
-          echo "::error::roc-pg-insane-in-the-membrane ${{ needs.roc-versions.outputs.release }} fails on roc ${{ needs.roc-versions.outputs.nightly }}"
+          echo "::error::roc-pg ${{ needs.roc-versions.outputs.release }} fails on roc ${{ needs.roc-versions.outputs.nightly }}"
           echo "  https://github.com/roc-lang/roc/compare/${{ needs.roc-versions.outputs.prev_sha }}...${{ needs.roc-versions.outputs.sha }}"

@@ -40,4 +40,4 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: niclas-ahden/roc-workflows/.github/workflows/deploy-docs.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/deploy-docs.yml@v4

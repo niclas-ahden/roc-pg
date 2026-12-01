@@ -24,7 +24,7 @@ concurrency:
 jobs:
   test:
     name: Required
-    uses: niclas-ahden/roc-workflows/.github/workflows/test.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/test.yml@v4
     with:
       examples: ''
       # WORKAROUND: the expect blocks build at dev, since an optimized build
@@ -37,18 +37,18 @@ jobs:
     needs: test
     permissions:
       contents: write
-    uses: niclas-ahden/roc-workflows/.github/workflows/draft-release.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/draft-release.yml@v4
 
   roc-versions:
     name: 'Optional: look up Roc versions'
-    uses: niclas-ahden/roc-workflows/.github/workflows/resolve-versions.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/resolve-versions.yml@v4
 
   # Speed is a call of its own per nightly because a red leg reddens its whole
   # call, and compatible-roc reads the speed calls.
   latest-roc:
     name: 'Optional: latest Roc'
     needs: roc-versions
-    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v4
     with:
       os: '["ubuntu-24.04", "macos-15"]'
       roc: ${{ needs.roc-versions.outputs.nightly }}
@@ -59,7 +59,7 @@ jobs:
   latest-roc-other-backends:
     name: 'Optional: latest Roc, other backends'
     needs: roc-versions
-    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v4
     with:
       os: '["ubuntu-24.04", "macos-15"]'
       roc: ${{ needs.roc-versions.outputs.nightly }}
@@ -72,7 +72,7 @@ jobs:
     name: 'Optional: recommended Roc'
     needs: roc-versions
     if: needs.roc-versions.outputs.recommended != ''
-    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v4
     with:
       os: '["ubuntu-24.04", "macos-15"]'
       roc: ${{ needs.roc-versions.outputs.recommended }}
@@ -84,7 +84,7 @@ jobs:
     name: 'Optional: recommended Roc, other backends'
     needs: roc-versions
     if: needs.roc-versions.outputs.recommended != ''
-    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v4
     with:
       os: '["ubuntu-24.04", "macos-15"]'
       roc: ${{ needs.roc-versions.outputs.recommended }}
@@ -93,11 +93,36 @@ jobs:
       setup: .github/scripts/suite-setup.sh
       opts: '["dev", "size", "interpreter"]'
 
+  roc-release:
+    name: 'Optional: Roc release'
+    needs: roc-versions
+    if: needs.roc-versions.outputs.roc_release != ''
+    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v4
+    with:
+      os: '["ubuntu-24.04", "macos-15"]'
+      roc: ${{ needs.roc-versions.outputs.roc_release }}
+      label: Tests
+      examples: ''
+      setup: .github/scripts/suite-setup.sh
+
   # The drafted bundle, the way a consumer gets it.
+  bundle-on-roc-release:
+    name: 'Optional: bundle on Roc release'
+    needs: [draft, roc-versions]
+    if: needs.roc-versions.outputs.roc_release != ''
+    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v4
+    with:
+      os: '["ubuntu-24.04", "macos-15"]'
+      roc: ${{ needs.roc-versions.outputs.roc_release }}
+      label: Tests
+      examples: ''
+      setup: .github/scripts/suite-setup.sh
+      bundle-artifact: ${{ needs.draft.outputs.artifact }}
+
   bundle-on-latest-roc:
     name: 'Optional: bundle on latest Roc'
     needs: [draft, roc-versions]
-    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v4
     with:
       os: '["ubuntu-24.04", "macos-15"]'
       roc: ${{ needs.roc-versions.outputs.nightly }}
@@ -110,7 +135,7 @@ jobs:
     name: 'Optional: bundle on recommended Roc'
     needs: [draft, roc-versions]
     if: needs.roc-versions.outputs.recommended != ''
-    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/suite.yml@v4
     with:
       os: '["ubuntu-24.04", "macos-15"]'
       roc: ${{ needs.roc-versions.outputs.recommended }}
@@ -119,44 +144,51 @@ jobs:
       setup: .github/scripts/suite-setup.sh
       bundle-artifact: ${{ needs.draft.outputs.artifact }}
 
-  # The newest nightly that passed speed from both the checkout and the
-  # bundle. A recommended Roc equal to the latest was resolved to empty, so
-  # its verdict lives in the latest Roc legs.
+  # The Roc release, and the newest nightly, that passed speed from both the
+  # checkout and the bundle. A recommended Roc equal to the latest was
+  # resolved to empty, so its verdict lives in the latest Roc legs.
   compatible-roc:
     name: 'Optional: pick the compatible Roc'
-    needs: [roc-versions, latest-roc, recommended-roc, bundle-on-latest-roc, bundle-on-recommended-roc]
+    needs: [roc-versions, roc-release, latest-roc, recommended-roc, bundle-on-roc-release, bundle-on-latest-roc, bundle-on-recommended-roc]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     outputs:
+      roc_release: ${{ steps.pick.outputs.roc_release }}
       nightly: ${{ steps.pick.outputs.nightly }}
     steps:
       - id: pick
         env:
+          ROC_RELEASE: ${{ needs.roc-versions.outputs.roc_release }}
           LATEST: ${{ needs.roc-versions.outputs.nightly }}
           RECOMMENDED: ${{ needs.roc-versions.outputs.recommended }}
+          ROC_RELEASE_OK: ${{ needs.roc-release.result == 'success' && needs.bundle-on-roc-release.result == 'success' }}
           LATEST_OK: ${{ needs.latest-roc.result == 'success' && needs.bundle-on-latest-roc.result == 'success' }}
           RECOMMENDED_OK: ${{ needs.recommended-roc.result == 'success' && needs.bundle-on-recommended-roc.result == 'success' }}
         run: |
+          roc_release=
+          [ "$ROC_RELEASE_OK" != true ] || roc_release=$ROC_RELEASE
           nightly=
           if [ "$LATEST_OK" = true ]; then
             nightly=$LATEST
           elif [ "$RECOMMENDED_OK" = true ]; then
             nightly=$RECOMMENDED
           fi
+          echo "roc_release=$roc_release" >> "$GITHUB_OUTPUT"
           echo "nightly=$nightly" >> "$GITHUB_OUTPUT"
-          if [ -n "$nightly" ]; then
-            echo "compatible with $nightly"
+          if [ -n "$roc_release$nightly" ]; then
+            echo "compatible with ${roc_release:+Roc $roc_release }$nightly"
           else
-            echo "::warning::no nightly passed speed from both the checkout and the bundle, so the notes will name none"
+            echo "::warning::no Roc passed speed from both the checkout and the bundle, so the notes will name none"
           fi
 
   release-notes:
     name: 'Optional: write it into the notes'
     needs: [draft, compatible-roc]
-    if: ${{ !cancelled() && needs.draft.result == 'success' && needs.compatible-roc.outputs.nightly != '' }}
+    if: ${{ !cancelled() && needs.draft.result == 'success' && (needs.compatible-roc.outputs.roc_release != '' || needs.compatible-roc.outputs.nightly != '') }}
     permissions:
       contents: write
-    uses: niclas-ahden/roc-workflows/.github/workflows/name-nightly.yml@v3
+    uses: niclas-ahden/roc-workflows/.github/workflows/name-roc.yml@v4
     with:
       release: ${{ github.ref_name }}
+      roc-release: ${{ needs.compatible-roc.outputs.roc_release }}
       nightly: ${{ needs.compatible-roc.outputs.nightly }}
