@@ -131,10 +131,10 @@ expect {
 	match got {
 		Ok(named) =>
 			wire(named).map(|(name, _)| name).len() == 5
-			and wire(named).contains(("school_id", [Value("7".to_utf8())]))
-			and wire(named).contains(("phone", [Null]))
-			and wire(named).contains(("tags", [Value("{\"a\",\"b\"}".to_utf8())]))
-			and wire(named).contains(("active", [Value("t".to_utf8())]))
+				and wire(named).contains(("school_id", [Value("7".to_utf8())]))
+				and wire(named).contains(("phone", [Null]))
+				and wire(named).contains(("tags", [Value("{\"a\",\"b\"}".to_utf8())]))
+				and wire(named).contains(("active", [Value("t".to_utf8())]))
 		Err(_) => Bool.False
 	}
 }

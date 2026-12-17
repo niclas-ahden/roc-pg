@@ -31,7 +31,7 @@ Param :: [NullParam, Text(Str), Binary(List(U8)), TextArray(Str)].{
 	bytes = |value| Binary(value)
 
 	bool : Bool -> Param
-	bool = |value| if value Text("t") else Text("f")
+	bool = |value| if (value) Text("t") else Text("f")
 
 	u8 : U8 -> Param
 	u8 = |value| Text(value.to_str())
@@ -122,7 +122,7 @@ quote = |value| {
 	# multi-byte UTF-8 sequence.
 	escaped = value.to_utf8().fold(
 		[34],
-		|acc, byte| if byte == 34 or byte == 92 acc.append(92).append(byte) else acc.append(byte),
+		|acc, byte| if (byte == 34 or byte == 92) acc.append(92).append(byte) else acc.append(byte),
 	)
 	Str.from_utf8_lossy(escaped.append(34))
 }
@@ -131,7 +131,7 @@ hex : List(U8) -> Str
 hex = |bytes| Str.from_utf8_lossy(bytes.fold([], |acc, byte| acc.append(hex_digit(byte // 16)).append(hex_digit(byte % 16))))
 
 hex_digit : U8 -> U8
-hex_digit = |n| if n < 10 48 + n else 87 + n
+hex_digit = |n| if (n < 10) 48 + n else 87 + n
 
 # The array literal is the Postgres text form: quoted elements, NULL bare,
 # nested arrays unquoted. Checked through encode, whose output is structural.

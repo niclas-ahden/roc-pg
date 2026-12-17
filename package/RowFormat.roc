@@ -18,6 +18,7 @@ import PgResult
 import Numeric
 
 RowFormat := [Text, Nulls, Kinds].{
+
 	## One field of a record type. `kind` is `Str`, `I32`, `Bool`, `Dec`,
 	## `List(I32)` and so on.
 	Field : { name : Str, kind : Str, nullable : Bool }
@@ -237,14 +238,14 @@ advance = |state| { ..state, pos: state.pos + 1, items: [], in_list: Bool.False 
 pop_item : RowFormat.State -> RowFormat.State
 pop_item = |state| {
 	rest = state.items.drop_first(1)
-	if rest.is_empty() advance(state) else { ..state, items: rest }
+	if (rest.is_empty()) advance(state) else { ..state, items: rest }
 }
 
 ## Note the scalar the current field decodes as. Inside an array it is the
 ## element type, and the array is done after its one element.
 kind : RowFormat.State, Str -> RowFormat.State
 kind = |state, name| {
-	full = if state.in_list "List(${name})" else name
+	full = if (state.in_list) "List(${name})" else name
 	updated = state.fields.update(state.current, |f| { ..f, kind: full }) ?? state.fields
 	{ ..state, fields: updated, in_list: Bool.False }
 }
@@ -334,8 +335,7 @@ expect {
 expect {
 	Row : { id : I32, name : Str, phone : Try(Str, [Null]), active : Bool, tags : List(Str), total : Dec }
 	RowFormat.shape(Row.parser_for(RowFormat.Nulls), Row.parser_for(RowFormat.Kinds))
-	== Ok(
-		[
+		== Ok([
 			{ name: "active", kind: "Bool", nullable: Bool.False },
 			{ name: "id", kind: "I32", nullable: Bool.False },
 			{ name: "name", kind: "Str", nullable: Bool.False },
