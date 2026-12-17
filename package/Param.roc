@@ -45,6 +45,9 @@ Param :: [NullParam, Text(Str), Binary(List(U8)), TextArray(Str)].{
 	u64 : U64 -> Param
 	u64 = |value| Text(value.to_str())
 
+	u128 : U128 -> Param
+	u128 = |value| Text(value.to_str())
+
 	i8 : I8 -> Param
 	i8 = |value| Text(value.to_str())
 
@@ -56,6 +59,9 @@ Param :: [NullParam, Text(Str), Binary(List(U8)), TextArray(Str)].{
 
 	i64 : I64 -> Param
 	i64 = |value| Text(value.to_str())
+
+	i128 : I128 -> Param
+	i128 = |value| Text(value.to_str())
 
 	f32 : F32 -> Param
 	f32 = |value| Text(value.to_str())

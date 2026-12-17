@@ -76,6 +76,9 @@ ParamFormat := [Text].{
 	encode_u64 : U64, ParamFormat.State -> Try(ParamFormat.State, ParamFormat.Err)
 	encode_u64 = |value, state| add(state, Param.u64(value))
 
+	encode_u128 : U128, ParamFormat.State -> Try(ParamFormat.State, ParamFormat.Err)
+	encode_u128 = |value, state| add(state, Param.u128(value))
+
 	encode_i8 : I8, ParamFormat.State -> Try(ParamFormat.State, ParamFormat.Err)
 	encode_i8 = |value, state| add(state, Param.i8(value))
 
@@ -87,6 +90,9 @@ ParamFormat := [Text].{
 
 	encode_i64 : I64, ParamFormat.State -> Try(ParamFormat.State, ParamFormat.Err)
 	encode_i64 = |value, state| add(state, Param.i64(value))
+
+	encode_i128 : I128, ParamFormat.State -> Try(ParamFormat.State, ParamFormat.Err)
+	encode_i128 = |value, state| add(state, Param.i128(value))
 
 	encode_dec : Dec, ParamFormat.State -> Try(ParamFormat.State, ParamFormat.Err)
 	encode_dec = |value, state| add(state, Param.dec(value))

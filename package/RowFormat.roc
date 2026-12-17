@@ -196,6 +196,9 @@ RowFormat := [Text, Nulls, Kinds].{
 	parse_u64 : RowFormat, RowFormat.State -> Try({ value : U64, rest : RowFormat.State }, RowFormat.Err)
 	parse_u64 = |format, state| number(format, state, "U64", "a U64", U64.from_str, 0)
 
+	parse_u128 : RowFormat, RowFormat.State -> Try({ value : U128, rest : RowFormat.State }, RowFormat.Err)
+	parse_u128 = |format, state| number(format, state, "U128", "a U128", U128.from_str, 0)
+
 	parse_i8 : RowFormat, RowFormat.State -> Try({ value : I8, rest : RowFormat.State }, RowFormat.Err)
 	parse_i8 = |format, state| number(format, state, "I8", "an I8", I8.from_str, 0)
 
@@ -207,6 +210,9 @@ RowFormat := [Text, Nulls, Kinds].{
 
 	parse_i64 : RowFormat, RowFormat.State -> Try({ value : I64, rest : RowFormat.State }, RowFormat.Err)
 	parse_i64 = |format, state| number(format, state, "I64", "an I64", I64.from_str, 0)
+
+	parse_i128 : RowFormat, RowFormat.State -> Try({ value : I128, rest : RowFormat.State }, RowFormat.Err)
+	parse_i128 = |format, state| number(format, state, "I128", "an I128", I128.from_str, 0)
 
 	parse_dec : RowFormat, RowFormat.State -> Try({ value : Dec, rest : RowFormat.State }, RowFormat.Err)
 	parse_dec = |format, state| number(format, state, "Dec", "a Dec", PgResult.dec_from_text, 0)
@@ -342,8 +348,7 @@ expect {
 			{ name: "phone", kind: "Str", nullable: Bool.True },
 			{ name: "tags", kind: "List(Str)", nullable: Bool.False },
 			{ name: "total", kind: "Dec", nullable: Bool.False },
-		],
-	)
+		])
 }
 
 expect {
