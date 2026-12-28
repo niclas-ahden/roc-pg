@@ -12,8 +12,8 @@ A PostgreSQL client for Roc that checks every SQL query when the app compiles. W
 
 ```roc
 app [main!] {
-    pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
-    pg: "https://github.com/niclas-ahden/roc-pg/releases/download/0.5.4/Gf5P1QxtUx2T4sW4yCsCNNV8hok8MGSsjEnvALAVJ3Yk.tar.zst",
+    pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
+    pg: "https://github.com/niclas-ahden/roc-pg/releases/download/0.5.5/7KYcTm8vD1DGuyHvKYDA26E5Sj7rnY8gopdtvgqVW8pN.tar.zst",
 }
 
 import pf.Stdout
