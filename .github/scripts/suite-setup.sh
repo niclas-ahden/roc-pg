@@ -11,10 +11,6 @@ case "$(uname -s)" in
     # The Ubuntu image ships PostgreSQL, with its server binaries off the PATH.
     bin=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
     ;;
-  Darwin)
-    brew install postgresql@17
-    bin="$(brew --prefix postgresql@17)/bin"
-    ;;
   *)
     # The Windows image ships PostgreSQL and names its bin directory in PGBIN.
     bin="${PGBIN//\\//}"
