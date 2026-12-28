@@ -35,6 +35,7 @@ Lex :: [].{
 		var $i = 0
 		var $out = []
 		while $i < len {
+			start = $i
 			b = at(bytes, $i)
 			next = at(bytes, $i + 1)
 			if is_space(b) {
@@ -44,27 +45,27 @@ Lex :: [].{
 			} else if b == '/' and next == '*' {
 				$i = comment_end(bytes, $i)?
 			} else if b == '\'' {
-				end = string_end(bytes, $i + 1, Bool.False) ? |_| UnterminatedString($i)
+				end = string_end(bytes, $i + 1, Bool.False) ? |_| UnterminatedString(start)
 				$out = $out.append({ kind: Text, start: $i, end })
 				$i = end
 			} else if (b == 'e' or b == 'E') and next == '\'' {
-				end = string_end(bytes, $i + 2, Bool.True) ? |_| UnterminatedString($i)
+				end = string_end(bytes, $i + 2, Bool.True) ? |_| UnterminatedString(start)
 				$out = $out.append({ kind: Text, start: $i, end })
 				$i = end
 			} else if (b == 'b' or b == 'B' or b == 'x' or b == 'X' or b == 'n' or b == 'N') and next == '\'' {
-				end = string_end(bytes, $i + 2, Bool.False) ? |_| UnterminatedString($i)
+				end = string_end(bytes, $i + 2, Bool.False) ? |_| UnterminatedString(start)
 				$out = $out.append({ kind: Text, start: $i, end })
 				$i = end
 			} else if (b == 'u' or b == 'U') and next == '&' and at(bytes, $i + 2) == '\'' {
-				end = string_end(bytes, $i + 3, Bool.False) ? |_| UnterminatedString($i)
+				end = string_end(bytes, $i + 3, Bool.False) ? |_| UnterminatedString(start)
 				$out = $out.append({ kind: Text, start: $i, end })
 				$i = end
 			} else if (b == 'u' or b == 'U') and next == '&' and at(bytes, $i + 2) == '"' {
-				end = quoted_end(bytes, $i + 3) ? |_| UnterminatedQuotedIdent($i)
+				end = quoted_end(bytes, $i + 3) ? |_| UnterminatedQuotedIdent(start)
 				$out = $out.append({ kind: Quoted(unquote(bytes, $i + 3, end)), start: $i, end })
 				$i = end
 			} else if b == '"' {
-				end = quoted_end(bytes, $i + 1) ? |_| UnterminatedQuotedIdent($i)
+				end = quoted_end(bytes, $i + 1) ? |_| UnterminatedQuotedIdent(start)
 				$out = $out.append({ kind: Quoted(unquote(bytes, $i + 1, end)), start: $i, end })
 				$i = end
 			} else if b == '$' {

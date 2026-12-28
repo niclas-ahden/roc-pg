@@ -130,9 +130,10 @@ Overload :: [].{
 				}
 			}
 		}
-		match known.find_first(|t| !can_coerce(t, $picked, enums)) {
-			Ok(t) => Err(NoConversion(t, $picked))
-			Err(_) => Ok($picked)
+		picked = $picked
+		match known.find_first(|t| !can_coerce(t, picked, enums)) {
+			Ok(t) => Err(NoConversion(t, picked))
+			Err(_) => Ok(picked)
 		}
 	}
 
@@ -380,7 +381,8 @@ untyped_categories = |candidates, args, enums| {
 	var $i = 0
 	for arg in args {
 		if arg == Untyped {
-			at = |c| c.params.get($i) ?? ""
+			i = $i
+			at = |c| c.params.get(i) ?? ""
 			cats = $left.map(|c| Overload.category(at(c), enums))
 			chosen =
 				if cats.contains('S') {
@@ -679,7 +681,7 @@ compare_key = |table, start, key| {
 	}
 }
 
-enums = ["access_level"]
+test_enums = ["access_level"]
 
 type_of : Try(Overload.Choice, Overload.Miss) -> Str
 type_of = |found|
@@ -689,60 +691,60 @@ type_of = |found|
 		Err(_) => "none"
 	}
 
-expect type_of(Overload.function("sum", [Known("integer")], enums, [])) == "bigint"
-expect type_of(Overload.function("sum", [Known("numeric")], enums, [])) == "numeric"
-expect type_of(Overload.function("avg", [Known("integer")], enums, [])) == "numeric"
-expect type_of(Overload.function("count", [], enums, [])) == "bigint"
-expect type_of(Overload.function("lower", [Known("text")], enums, [])) == "text"
-expect type_of(Overload.function("lower", [Known("character varying")], enums, [])) == "text"
-expect type_of(Overload.function("lower", [Untyped], enums, [])) == "text"
-expect type_of(Overload.function("lower", [Unsure], enums, [])) == "none"
-expect type_of(Overload.function("length", [Known("text")], enums, [])) == "integer"
-expect type_of(Overload.function("now", [], enums, [])) == "timestamp with time zone"
-expect type_of(Overload.function("array_agg", [Known("integer")], enums, [])) == "integer[]"
-expect type_of(Overload.function("unnest", [Known("text[]")], enums, [])) == "text"
-expect type_of(Overload.function("max", [Known("access_level")], enums, [])) == "access_level"
-expect type_of(Overload.function("concat", [Known("text"), Known("integer")], enums, [])) == "text"
-expect type_of(Overload.function("extract", [Untyped, Known("timestamp with time zone")], enums, [])) == "numeric"
-expect type_of(Overload.function("round", [Known("numeric"), Known("integer")], enums, [])) == "numeric"
-expect type_of(Overload.function("round", [Known("double precision")], enums, [])) == "double precision"
-expect type_of(Overload.function("generate_series", [Known("integer"), Known("integer")], enums, [])) == "integer"
-expect type_of(Overload.function("no_such_function", [], enums, [])) == "none"
-expect type_of(Overload.operator("+", Infix(Known("integer")), Known("integer"), enums)) == "integer"
-expect type_of(Overload.operator("+", Infix(Known("integer")), Known("bigint"), enums)) == "bigint"
-expect type_of(Overload.operator("*", Infix(Known("integer")), Known("numeric"), enums)) == "numeric"
-expect type_of(Overload.operator("+", Infix(Untyped), Known("integer"), enums)) == "integer"
-expect type_of(Overload.operator("-", Prefix, Known("integer"), enums)) == "integer"
-expect type_of(Overload.operator("||", Infix(Known("text")), Untyped, enums)) == "text"
-expect type_of(Overload.operator("||", Infix(Known("text")), Known("integer"), enums)) == "text"
-expect type_of(Overload.operator("->>", Infix(Known("jsonb")), Untyped, enums)) == "text"
-expect type_of(Overload.operator("->", Infix(Known("jsonb")), Known("integer"), enums)) == "jsonb"
-expect type_of(Overload.operator("-", Infix(Known("timestamp with time zone")), Known("interval"), enums)) == "timestamp with time zone"
-expect type_of(Overload.operator("-", Infix(Known("date")), Known("date"), enums)) == "integer"
-expect Overload.category("integer", enums) == 'N'
-expect Overload.category("text[]", enums) == 'A'
-expect Overload.category("access_level", enums) == 'E'
-expect Overload.can_assign("numeric", "integer", enums)
-expect Overload.can_assign("integer", "text", enums)
-expect Overload.can_assign("access_level", "text", enums)
-expect !Overload.can_assign("text", "integer", enums)
-expect !Overload.can_assign("text", "access_level", enums)
-expect !Overload.can_assign("boolean", "integer", enums)
-expect Overload.can_assign("integer[]", "bigint[]", enums)
-expect Overload.can_assign("citext", "integer", enums)
+expect type_of(Overload.function("sum", [Known("integer")], test_enums, [])) == "bigint"
+expect type_of(Overload.function("sum", [Known("numeric")], test_enums, [])) == "numeric"
+expect type_of(Overload.function("avg", [Known("integer")], test_enums, [])) == "numeric"
+expect type_of(Overload.function("count", [], test_enums, [])) == "bigint"
+expect type_of(Overload.function("lower", [Known("text")], test_enums, [])) == "text"
+expect type_of(Overload.function("lower", [Known("character varying")], test_enums, [])) == "text"
+expect type_of(Overload.function("lower", [Untyped], test_enums, [])) == "text"
+expect type_of(Overload.function("lower", [Unsure], test_enums, [])) == "none"
+expect type_of(Overload.function("length", [Known("text")], test_enums, [])) == "integer"
+expect type_of(Overload.function("now", [], test_enums, [])) == "timestamp with time zone"
+expect type_of(Overload.function("array_agg", [Known("integer")], test_enums, [])) == "integer[]"
+expect type_of(Overload.function("unnest", [Known("text[]")], test_enums, [])) == "text"
+expect type_of(Overload.function("max", [Known("access_level")], test_enums, [])) == "access_level"
+expect type_of(Overload.function("concat", [Known("text"), Known("integer")], test_enums, [])) == "text"
+expect type_of(Overload.function("extract", [Untyped, Known("timestamp with time zone")], test_enums, [])) == "numeric"
+expect type_of(Overload.function("round", [Known("numeric"), Known("integer")], test_enums, [])) == "numeric"
+expect type_of(Overload.function("round", [Known("double precision")], test_enums, [])) == "double precision"
+expect type_of(Overload.function("generate_series", [Known("integer"), Known("integer")], test_enums, [])) == "integer"
+expect type_of(Overload.function("no_such_function", [], test_enums, [])) == "none"
+expect type_of(Overload.operator("+", Infix(Known("integer")), Known("integer"), test_enums)) == "integer"
+expect type_of(Overload.operator("+", Infix(Known("integer")), Known("bigint"), test_enums)) == "bigint"
+expect type_of(Overload.operator("*", Infix(Known("integer")), Known("numeric"), test_enums)) == "numeric"
+expect type_of(Overload.operator("+", Infix(Untyped), Known("integer"), test_enums)) == "integer"
+expect type_of(Overload.operator("-", Prefix, Known("integer"), test_enums)) == "integer"
+expect type_of(Overload.operator("||", Infix(Known("text")), Untyped, test_enums)) == "text"
+expect type_of(Overload.operator("||", Infix(Known("text")), Known("integer"), test_enums)) == "text"
+expect type_of(Overload.operator("->>", Infix(Known("jsonb")), Untyped, test_enums)) == "text"
+expect type_of(Overload.operator("->", Infix(Known("jsonb")), Known("integer"), test_enums)) == "jsonb"
+expect type_of(Overload.operator("-", Infix(Known("timestamp with time zone")), Known("interval"), test_enums)) == "timestamp with time zone"
+expect type_of(Overload.operator("-", Infix(Known("date")), Known("date"), test_enums)) == "integer"
+expect Overload.category("integer", test_enums) == 'N'
+expect Overload.category("text[]", test_enums) == 'A'
+expect Overload.category("access_level", test_enums) == 'E'
+expect Overload.can_assign("numeric", "integer", test_enums)
+expect Overload.can_assign("integer", "text", test_enums)
+expect Overload.can_assign("access_level", "text", test_enums)
+expect !Overload.can_assign("text", "integer", test_enums)
+expect !Overload.can_assign("text", "access_level", test_enums)
+expect !Overload.can_assign("boolean", "integer", test_enums)
+expect Overload.can_assign("integer[]", "bigint[]", test_enums)
+expect Overload.can_assign("citext", "integer", test_enums)
 
 # select_common_type: the first type, moved on to one it converts to.
-expect Overload.common([Known("integer"), Known("integer")], enums) == Ok("integer")
-expect Overload.common([Known("integer"), Known("bigint")], enums) == Ok("bigint")
-expect Overload.common([Known("bigint"), Known("integer")], enums) == Ok("bigint")
-expect Overload.common([Known("integer"), Known("numeric"), Known("bigint")], enums) == Ok("numeric")
-expect Overload.common([Known("integer"), Known("double precision"), Known("numeric")], enums) == Ok("double precision")
-expect Overload.common([Untyped, Known("integer")], enums) == Ok("integer")
-expect Overload.common([Untyped, Untyped], enums) == Ok("text")
-expect Overload.common([Known("character varying"), Known("text")], enums) == Ok("character varying")
-expect Overload.common([Known("text"), Known("character varying")], enums) == Ok("text")
-expect Overload.common([Known("integer"), Known("boolean")], enums) == Err(Mismatch("integer", "boolean"))
-expect Overload.common([Known("integer"), Known("text")], enums) == Err(Mismatch("integer", "text"))
-expect Overload.common([Known("integer"), Unsure], enums) == Err(Unsure)
-expect Overload.common([Known("some_domain"), Known("integer")], enums) == Err(Unsure)
-expect Overload.common([Known("timestamp without time zone"), Known("timestamp with time zone")], enums) == Ok("timestamp with time zone")
+expect Overload.common([Known("integer"), Known("integer")], test_enums) == Ok("integer")
+expect Overload.common([Known("integer"), Known("bigint")], test_enums) == Ok("bigint")
+expect Overload.common([Known("bigint"), Known("integer")], test_enums) == Ok("bigint")
+expect Overload.common([Known("integer"), Known("numeric"), Known("bigint")], test_enums) == Ok("numeric")
+expect Overload.common([Known("integer"), Known("double precision"), Known("numeric")], test_enums) == Ok("double precision")
+expect Overload.common([Untyped, Known("integer")], test_enums) == Ok("integer")
+expect Overload.common([Untyped, Untyped], test_enums) == Ok("text")
+expect Overload.common([Known("character varying"), Known("text")], test_enums) == Ok("character varying")
+expect Overload.common([Known("text"), Known("character varying")], test_enums) == Ok("text")
+expect Overload.common([Known("integer"), Known("boolean")], test_enums) == Err(Mismatch("integer", "boolean"))
+expect Overload.common([Known("integer"), Known("text")], test_enums) == Err(Mismatch("integer", "text"))
+expect Overload.common([Known("integer"), Unsure], test_enums) == Err(Unsure)
+expect Overload.common([Known("some_domain"), Known("integer")], test_enums) == Err(Unsure)
+expect Overload.common([Known("timestamp without time zone"), Known("timestamp with time zone")], test_enums) == Ok("timestamp with time zone")

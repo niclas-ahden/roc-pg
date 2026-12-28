@@ -1110,17 +1110,17 @@ scram_start! = |settings, offered| {
 			Ok(chosen) => Ok(chosen)
 			Err(err) => Err(ScramFailed(Str.inspect(err)))
 		}?
-	a = random_u64!(settings.random_u64!)?
-	b = random_u64!(settings.random_u64!)?
-	c = random_u64!(settings.random_u64!)?
+	a = draw_u64!(settings.random_u64!)?
+	b = draw_u64!(settings.random_u64!)?
+	c = draw_u64!(settings.random_u64!)?
 	nonce = [a, b, c].map(|value| [0, 8, 16, 24, 32, 40, 48, 56].map(|shift| value.shr_zf_wrap(shift).to_u8_wrap())).join()
 	first = Scram.start({ username: "", password, nonce, channel_binding: binding }) ? |err| ScramFailed(Str.inspect(err))
 	Ok(first)
 }
 
 ## A random U64 from the platform's `random_u64!`, for the SCRAM nonce.
-random_u64! : (() => Try(U64, _)) => Try(U64, [ScramFailed(Str), ..others])
-random_u64! = |random!| {
+draw_u64! : (() => Try(U64, _)) => Try(U64, [ScramFailed(Str), ..others])
+draw_u64! = |random!| {
 	value = random!() ? |err| ScramFailed("the platform gave no random bytes for the nonce: ${Str.inspect(err)}")
 	Ok(value)
 }

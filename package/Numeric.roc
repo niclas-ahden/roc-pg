@@ -401,45 +401,45 @@ decimal_digits = |text| {
 text_of : List(U8) -> Str
 text_of = |digits| Str.from_utf8_lossy(digits.map(|d| d + '0'))
 
-n : Str -> Numeric
-n = |text| Numeric.from_str(text) ?? crash "not a number: ${text}"
+num : Str -> Numeric
+num = |text| Numeric.from_str(text) ?? crash "not a number: ${text}"
 
-expect n("12.50").to_str() == "12.50"
-expect n("-0.05").to_str() == "-0.05"
-expect n("0").to_str() == "0"
-expect n("-0.00").to_str() == "0.00"
-expect n("1.5e3").to_str() == "1500"
-expect n("1.25e-3").to_str() == "0.00125"
+expect num("12.50").to_str() == "12.50"
+expect num("-0.05").to_str() == "-0.05"
+expect num("0").to_str() == "0"
+expect num("-0.00").to_str() == "0.00"
+expect num("1.5e3").to_str() == "1500"
+expect num("1.25e-3").to_str() == "0.00125"
 expect Numeric.from_str("NaN") == Err(BadNumStr)
 expect Numeric.from_str("1.2.3") == Err(BadNumStr)
 expect Numeric.from_str(".") == Err(BadNumStr)
-expect n(".5").to_str() == "0.5"
-expect n("1.50") == n("1.5")
-expect n("-2") < n("1") and n("1.01") > n("1.009") and n("-1.5") < n("-1.4")
-expect (n("0.1234567890123456789") + n("1")).to_str() == "1.1234567890123456789"
-expect (n("1.5") - n("2.25")).to_str() == "-0.75"
-expect (n("-1.5") + n("1.5")).to_str() == "0.0"
-expect (n("99999999999999999999999") + n("1")).to_str() == "100000000000000000000000"
-expect (n("1.5") * n("-0.20")).to_str() == "-0.300"
-expect (n("123456789012345678901234567890") * n("10")).to_str() == "1234567890123456789012345678900"
+expect num(".5").to_str() == "0.5"
+expect num("1.50") == num("1.5")
+expect num("-2") < num("1") and num("1.01") > num("1.009") and num("-1.5") < num("-1.4")
+expect (num("0.1234567890123456789") + num("1")).to_str() == "1.1234567890123456789"
+expect (num("1.5") - num("2.25")).to_str() == "-0.75"
+expect (num("-1.5") + num("1.5")).to_str() == "0.0"
+expect (num("99999999999999999999999") + num("1")).to_str() == "100000000000000000000000"
+expect (num("1.5") * num("-0.20")).to_str() == "-0.300"
+expect (num("123456789012345678901234567890") * num("10")).to_str() == "1234567890123456789012345678900"
 
 # Division gives the digits Postgres gives.
-expect n("1").div_by(n("3")).map_ok(|q| q.to_str()) == Ok("0.33333333333333333333")
-expect n("2").div_by(n("3")).map_ok(|q| q.to_str()) == Ok("0.66666666666666666667")
-expect n("10").div_by(n("4")).map_ok(|q| q.to_str()) == Ok("2.5000000000000000")
-expect n("1").div_by(n("8")).map_ok(|q| q.to_str()) == Ok("0.12500000000000000000")
-expect n("100000").div_by(n("3")).map_ok(|q| q.to_str()) == Ok("33333.333333333333")
-expect n("1.000").div_by(n("3")).map_ok(|q| q.to_str()) == Ok("0.33333333333333333333")
-expect n("-7").div_by(n("2")).map_ok(|q| q.to_str()) == Ok("-3.5000000000000000")
-expect n("1").div_by(n("0")) == Err(DivByZero)
-expect n("12345678901234567890").div_by(n("0.001")).map_ok(|q| q.to_str()) == Ok("12345678901234567890000.000")
+expect num("1").div_by(num("3")).map_ok(|q| q.to_str()) == Ok("0.33333333333333333333")
+expect num("2").div_by(num("3")).map_ok(|q| q.to_str()) == Ok("0.66666666666666666667")
+expect num("10").div_by(num("4")).map_ok(|q| q.to_str()) == Ok("2.5000000000000000")
+expect num("1").div_by(num("8")).map_ok(|q| q.to_str()) == Ok("0.12500000000000000000")
+expect num("100000").div_by(num("3")).map_ok(|q| q.to_str()) == Ok("33333.333333333333")
+expect num("1.000").div_by(num("3")).map_ok(|q| q.to_str()) == Ok("0.33333333333333333333")
+expect num("-7").div_by(num("2")).map_ok(|q| q.to_str()) == Ok("-3.5000000000000000")
+expect num("1").div_by(num("0")) == Err(DivByZero)
+expect num("12345678901234567890").div_by(num("0.001")).map_ok(|q| q.to_str()) == Ok("12345678901234567890000.000")
 
-expect n("1.005").round(2).to_str() == "1.01"
-expect n("-1.005").round(2).to_str() == "-1.01"
-expect n("1.5").round(3).to_str() == "1.500"
-expect n("0.1234567890123456789").to_dec() == Ok(0.123456789012345679)
-expect n("-2.5").to_dec() == Ok(-2.5)
-expect n("999999999999999999999999").to_dec() == Err(OutOfRange)
+expect num("1.005").round(2).to_str() == "1.01"
+expect num("-1.005").round(2).to_str() == "-1.01"
+expect num("1.5").round(3).to_str() == "1.500"
+expect num("0.1234567890123456789").to_dec() == Ok(0.123456789012345679)
+expect num("-2.5").to_dec() == Ok(-2.5)
+expect num("999999999999999999999999").to_dec() == Err(OutOfRange)
 expect Numeric.from_i128(-42).to_str() == "-42"
 expect Numeric.from_dec(1.25).to_str() == "1.25"
 expect {

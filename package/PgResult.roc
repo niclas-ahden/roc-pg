@@ -522,8 +522,8 @@ dec_text = |text| {
 	negative = text.starts_with("-")
 	unsigned = if negative text.drop_prefix("-") else text
 	{ before, after } = unsigned.split_first(".") ?? { before: unsigned, after: "" }
-	int_digits = digits(before)?
-	frac_digits = digits(after)?
+	int_digits = decimal_digits(before)?
+	frac_digits = decimal_digits(after)?
 	if int_digits.is_empty() and frac_digits.is_empty() {
 		return Err(InvalidNumStr)
 	}
@@ -538,8 +538,8 @@ dec_text = |text| {
 }
 
 ## The decimal digits of `text`, each 0 to 9. Fails on anything else.
-digits : Str -> Try(List(U8), [InvalidNumStr])
-digits = |text| {
+decimal_digits : Str -> Try(List(U8), [InvalidNumStr])
+decimal_digits = |text| {
 	var $out = []
 	for byte in text.to_utf8() {
 		if byte < '0' or byte > '9' {

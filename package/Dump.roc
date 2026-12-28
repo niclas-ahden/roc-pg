@@ -496,7 +496,7 @@ create_table = |s, earlier| {
 				|acc, elt|
 					match (acc, elt) {
 						(Known(so_far), ColumnDef(c)) => {
-							own = column(c)
+							own = to_column(c)
 							if so_far.any(|existing| existing.name == own.name) {
 								Known(so_far.map(|existing| if existing.name == own.name { ..existing, not_null: existing.not_null or own.not_null, has_default: existing.has_default or own.has_default } else existing))
 							} else {
@@ -527,8 +527,8 @@ create_table = |s, earlier| {
 like_defaults : I64
 like_defaults = 8 + 16 + 32
 
-column : Node.ColumnDef -> Dump.Column
-column = |c| {
+to_column : Node.ColumnDef -> Dump.Column
+to_column = |c| {
 	not_null = c.is_not_null or c.constraints.any(|con| constraint_type(con) == Enums.constr_notnull or constraint_type(con) == Enums.constr_primary)
 	# A default, an identity or a generated column.
 	has_default = c.raw_default != Null or c.identity != 0 or c.generated != 0 or c.constraints.any(|con| [Enums.constr_default, Enums.constr_identity, Enums.constr_generated].contains(constraint_type(con)))
@@ -568,7 +568,7 @@ alter_table = |table, cmds|
 						set_has_default(t, c.name ?? "")
 					} else if c.subtype == Enums.at_add_column {
 						match (t.columns, c.def) {
-							(Known(columns), ColumnDef(def)) => { ..t, columns: Known(columns.append(column(def))) }
+							(Known(columns), ColumnDef(def)) => { ..t, columns: Known(columns.append(to_column(def))) }
 							_ => t
 						}
 					} else {
