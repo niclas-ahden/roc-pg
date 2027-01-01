@@ -18,6 +18,7 @@ import PgResult
 import Numeric
 
 RowFormat := [Text, Nulls, Kinds].{
+
 	## One field of a record type. `kind` is `Str`, `I32`, `Bool`, `Dec`,
 	## `List(I32)` and so on.
 	Field : { name : Str, kind : Str, nullable : Bool }
@@ -195,6 +196,9 @@ RowFormat := [Text, Nulls, Kinds].{
 	parse_u64 : RowFormat, RowFormat.State -> Try({ value : U64, rest : RowFormat.State }, RowFormat.Err)
 	parse_u64 = |format, state| number(format, state, "U64", "a U64", U64.from_str, 0)
 
+	parse_u128 : RowFormat, RowFormat.State -> Try({ value : U128, rest : RowFormat.State }, RowFormat.Err)
+	parse_u128 = |format, state| number(format, state, "U128", "a U128", U128.from_str, 0)
+
 	parse_i8 : RowFormat, RowFormat.State -> Try({ value : I8, rest : RowFormat.State }, RowFormat.Err)
 	parse_i8 = |format, state| number(format, state, "I8", "an I8", I8.from_str, 0)
 
@@ -206,6 +210,9 @@ RowFormat := [Text, Nulls, Kinds].{
 
 	parse_i64 : RowFormat, RowFormat.State -> Try({ value : I64, rest : RowFormat.State }, RowFormat.Err)
 	parse_i64 = |format, state| number(format, state, "I64", "an I64", I64.from_str, 0)
+
+	parse_i128 : RowFormat, RowFormat.State -> Try({ value : I128, rest : RowFormat.State }, RowFormat.Err)
+	parse_i128 = |format, state| number(format, state, "I128", "an I128", I128.from_str, 0)
 
 	parse_dec : RowFormat, RowFormat.State -> Try({ value : Dec, rest : RowFormat.State }, RowFormat.Err)
 	parse_dec = |format, state| number(format, state, "Dec", "a Dec", PgResult.dec_from_text, 0)
@@ -237,14 +244,14 @@ advance = |state| { ..state, pos: state.pos + 1, items: [], in_list: Bool.False 
 pop_item : RowFormat.State -> RowFormat.State
 pop_item = |state| {
 	rest = state.items.drop_first(1)
-	if rest.is_empty() advance(state) else { ..state, items: rest }
+	if (rest.is_empty()) advance(state) else { ..state, items: rest }
 }
 
 ## Note the scalar the current field decodes as. Inside an array it is the
 ## element type, and the array is done after its one element.
 kind : RowFormat.State, Str -> RowFormat.State
 kind = |state, name| {
-	full = if state.in_list "List(${name})" else name
+	full = if (state.in_list) "List(${name})" else name
 	updated = state.fields.update(state.current, |f| { ..f, kind: full }) ?? state.fields
 	{ ..state, fields: updated, in_list: Bool.False }
 }
@@ -334,16 +341,14 @@ expect {
 expect {
 	Row : { id : I32, name : Str, phone : Try(Str, [Null]), active : Bool, tags : List(Str), total : Dec }
 	RowFormat.shape(Row.parser_for(RowFormat.Nulls), Row.parser_for(RowFormat.Kinds))
-	== Ok(
-		[
+		== Ok([
 			{ name: "active", kind: "Bool", nullable: Bool.False },
 			{ name: "id", kind: "I32", nullable: Bool.False },
 			{ name: "name", kind: "Str", nullable: Bool.False },
 			{ name: "phone", kind: "Str", nullable: Bool.True },
 			{ name: "tags", kind: "List(Str)", nullable: Bool.False },
 			{ name: "total", kind: "Dec", nullable: Bool.False },
-		],
-	)
+		])
 }
 
 expect {
